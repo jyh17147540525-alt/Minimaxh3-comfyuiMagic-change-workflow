@@ -1,48 +1,48 @@
 # MinimaxH3 ComfyUI Magic-change Workflow
 
-MiniMax H3 全流程视频生成画布工作流（ComfyUI），一条画布从提示词到成片。
+An end-to-end MiniMax H3 video generation canvas workflow for ComfyUI — from prompt to final video in a single canvas.
 
-## 概览
+## Overview
 
-- **节点**：52 节点 / 61 连线（完整版，无任何 muted / bypass）
-- **工作流文件**：`画布工作流_全流程.json`（id: canvas-full）
-- **ComfyUI 版本**：0.31.0+
+- **Nodes**: 52 nodes / 61 links (complete version, no muted / bypassed nodes)
+- **Workflow file**: `画布工作流_全流程.json` (id: canvas-full)
+- **ComfyUI version**: 0.31.0+
 
-## 流水线
+## Pipeline
 
 ```
-① 提示词优化（Qwen3-8B + H3 官方提示词规范）
-   → ② Flux2 出设定图（Klein 9B fp8，首帧）
-   → ③ 3D 导演区（方块场景 SceneNode + 走位 ActingNode + 运镜 DirectingNode + Load3D 静态建模）
-   → ④ 视频生成（MiniMax H3 导演台 FL2VA 多模态 + 原生 Ref2VA）
-   → ⑤ 后处理（RealESRGAN 4x 超分 + RIFE 2x 补帧）
-   → ⑥ 音视频合成保存
+① Prompt optimization (Qwen3-8B + H3 official prompt spec)
+   → ② Flux2 keyframe generation (Klein 9B fp8, first frame)
+   → ③ 3D director block (box scene SceneNode + acting ActingNode + camera DirectingNode + Load3D static model)
+   → ④ Video generation (MiniMax H3 Director FL2VA multimodal + native Ref2VA)
+   → ⑤ Post-processing (RealESRGAN 4x upscale + RIFE 2x frame interpolation)
+   → ⑥ Audio/video mux & save
 ```
 
-## 依赖模型
+## Required models
 
-| 用途 | 模型 |
+| Purpose | Model |
 |---|---|
-| 视频生成 | `minimax_h3_fl2va_pruned_int8_convrot.safetensors` |
-| 视频生成(参考主体) | `minimax_h3_ref2va_pruned_int8_convrot.safetensors` |
-| H3 文本编码 | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`（或 int8 版） |
-| 提示词优化 / Flux 编码 | `qwen_3_8b_fp8mixed.safetensors` |
-| 图像生成 | `flux-2-klein-9b-fp8.safetensors` |
-| VAE | H3 视频/音频 VAE + Flux VAE |
-| 超分 / 补帧 | `RealESRGAN_x4plus.pth` + `rife49.pth` |
+| Video generation | `minimax_h3_fl2va_pruned_int8_convrot.safetensors` |
+| Video generation (reference-to-video) | `minimax_h3_ref2va_pruned_int8_convrot.safetensors` |
+| H3 text encoding | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` (or the int8 variant) |
+| Prompt optimization / Flux encoding | `qwen_3_8b_fp8mixed.safetensors` |
+| Image generation | `flux-2-klein-9b-fp8.safetensors` |
+| VAE | H3 video/audio VAE + Flux VAE |
+| Upscale / interpolation | `RealESRGAN_x4plus.pth` + `rife49.pth` |
 
-## 依赖节点包
+## Required custom nodes
 
-- `ComfyUI_MiniMaxH3_Director`（导演台）
-- `ComfyUI-scene-camera-action`（3D 方块场景 / 走位 / 运镜，需 `npm install && npm run build`）
-- `comfyui-kjnodes`（加速节点）
+- `ComfyUI_MiniMaxH3_Director` (director console)
+- `ComfyUI-scene-camera-action` (3D box scene / acting / camera; run `npm install && npm run build`)
+- `comfyui-kjnodes` (acceleration nodes)
 
-## 硬件要求
+## Hardware
 
-推荐 **24GB 显存**。16GB 显存需配合 `--reserve-vram 2` 让动态 VRAM 自动 offload（能跑但较慢）。
+**24 GB VRAM recommended.** On 16 GB VRAM, launch with `--reserve-vram 2` to let dynamic VRAM auto-offload (works, but slower).
 
-## 使用
+## Usage
 
-1. 把 `画布工作流_全流程.json` 拖入 ComfyUI 画布，或放到 `ComfyUI/user/default/workflows/` 后从「工作流 → 打开」加载。
-2. 在「用户原始提示词」节点输入描述，先跑提示词优化审阅。
-3. 出设定图 → 3D 导演区摆方块/录走位/调运镜 → 跑视频生成 → 后处理出片。
+1. Drag `画布工作流_全流程.json` onto the ComfyUI canvas, or place it under `ComfyUI/user/default/workflows/` and open it via "Workflow → Open".
+2. Type your description in the "用户原始提示词" (user prompt) node; run prompt optimization first and review.
+3. Generate keyframe → arrange boxes / record acting / adjust camera in the 3D director block → run video generation → post-process to final video.
