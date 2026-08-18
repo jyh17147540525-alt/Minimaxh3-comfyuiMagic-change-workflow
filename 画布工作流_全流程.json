@@ -1,0 +1,3689 @@
+{
+  "id": "canvas-full",
+  "revision": 0,
+  "last_node_id": 52,
+  "last_link_id": 61,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CLIPLoader",
+      "pos": [
+        30,
+        40
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "clip_name"
+          },
+          "link": null
+        },
+        {
+          "name": "type",
+          "type": "COMBO",
+          "widget": {
+            "name": "type"
+          },
+          "link": null
+        },
+        {
+          "name": "device",
+          "type": "COMBO",
+          "widget": {
+            "name": "device"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "title": "提示词优化 LLM · Qwen3 8B",
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen_3_8b_fp8mixed.safetensors",
+        "flux2",
+        "default"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        30,
+        180
+      ],
+      "size": [
+        340,
+        120
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": "STRING",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "title": "H3 官方提示词规范 (system)",
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "你是 MiniMax H3 视频生成专家。把用户描述改写成 H3 视频提示词，严格按以下结构用英文输出：\n\n【输出结构】\n- 若有关键帧/参考，第一行写对齐/参考指令（r2v 示例：<Picture 1> is fully referenced as the subject.），随后空一行\n- integrated_multimodal_description: [Shot 1] 风格+构图+主体外貌+动作+运镜+对白+同期声，沿时间线展开\n- overall_soundscape: 1-4 句环境音/动作音/非语言人声\n- non_diegetic_music: 1-3 句背景音乐（无则 N/A）\n\n【规则】\n1. 运镜写完整三要素：类型(Push In/Pan Right/Tracking Shot/Static Shot 等)+幅度(small/large amplitude)+速度(at slow/fast speed)，写成自然英文动作句\n2. 说话人用稳定 ID (S1)/(S2)，对白放 <d>[语言]内容</d> 内，原文一字不改\n3. 多镜头用 [Shot 2] At 00:MM:SS.mmm, the camera cuts to... 递增时间码\n4. 屏幕文字用英文双引号，原文保留\n5. 用具体细节替代抽象词（避免 cinematic/beautiful）\n6. 总时长匹配 4-15 秒\n7. 只输出提示词正文，不要解释/标题/markdown"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        30,
+        340
+      ],
+      "size": [
+        340,
+        110
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": "STRING",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "title": "用户原始提示词 (在此输入)",
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "一个女孩在雨中的车站等车"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "StringConcatenate",
+      "pos": [
+        30,
+        500
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "string_a",
+          "type": "STRING",
+          "link": 1
+        },
+        {
+          "name": "string_b",
+          "type": "STRING",
+          "link": 2
+        },
+        {
+          "name": "delimiter",
+          "type": "STRING",
+          "widget": {
+            "name": "delimiter"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "title": "拼接 规范+输入",
+      "properties": {
+        "Node name for S&R": "StringConcatenate"
+      },
+      "widgets_values": [
+        "\n\n--- 用户提示词 ---\n"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "TextGenerate",
+      "pos": [
+        30,
+        660
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 3
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 4
+        },
+        {
+          "name": "max_length",
+          "type": "INT",
+          "widget": {
+            "name": "max_length"
+          },
+          "link": null
+        },
+        {
+          "name": "sampling_mode",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "sampling_mode"
+          },
+          "link": null
+        },
+        {
+          "name": "thinking",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "thinking"
+          },
+          "link": null
+        },
+        {
+          "name": "use_default_template",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "use_default_template"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "generated_text",
+          "type": "STRING",
+          "links": [
+            5,
+            6,
+            39,
+            43
+          ]
+        }
+      ],
+      "title": "提示词优化 (流经 Qwen3 8B)",
+      "properties": {
+        "Node name for S&R": "TextGenerate"
+      },
+      "widgets_values": [
+        1024,
+        {
+          "sampling_mode": "off"
+        },
+        false,
+        true
+      ]
+    },
+    {
+      "id": 6,
+      "type": "PreviewAny",
+      "pos": [
+        30,
+        840
+      ],
+      "size": [
+        360,
+        90
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "title": "优化结果 · 请人工审阅",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 7,
+      "type": "UNETLoader",
+      "pos": [
+        430,
+        40
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "unet_name"
+          },
+          "link": null
+        },
+        {
+          "name": "weight_dtype",
+          "type": "COMBO",
+          "widget": {
+            "name": "weight_dtype"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "title": "Flux2 Klein 9B · 设定图模型 (fp8)",
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "flux-2-klein-9b-fp8.safetensors",
+        "fp8_e4m3fn"
+      ]
+    },
+    {
+      "id": 8,
+      "type": "CLIPLoader",
+      "pos": [
+        430,
+        150
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "clip_name"
+          },
+          "link": null
+        },
+        {
+          "name": "type",
+          "type": "COMBO",
+          "widget": {
+            "name": "type"
+          },
+          "link": null
+        },
+        {
+          "name": "device",
+          "type": "COMBO",
+          "widget": {
+            "name": "device"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            7,
+            8
+          ]
+        }
+      ],
+      "title": "Qwen3 8B · Flux2 编码器",
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen_3_8b_fp8mixed.safetensors",
+        "flux2",
+        "default"
+      ]
+    },
+    {
+      "id": 9,
+      "type": "VAELoader",
+      "pos": [
+        430,
+        260
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vae_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "vae_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "title": "Flux VAE",
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "full_encoder_small_decoder.safetensors"
+      ]
+    },
+    {
+      "id": 10,
+      "type": "CLIPTextEncode",
+      "pos": [
+        430,
+        380
+      ],
+      "size": [
+        340,
+        110
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 6
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "title": "设定图正向提示词 (LLM 动态流入)",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 11,
+      "type": "CLIPTextEncode",
+      "pos": [
+        430,
+        510
+      ],
+      "size": [
+        340,
+        90
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "title": "设定图负向提示词",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        ""
+      ]
+    },
+    {
+      "id": 12,
+      "type": "EmptyFlux2LatentImage",
+      "pos": [
+        430,
+        630
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "widget": {
+            "name": "batch_size"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "title": "设定图画布尺寸",
+      "properties": {
+        "Node name for S&R": "EmptyFlux2LatentImage"
+      },
+      "widgets_values": [
+        864,
+        480,
+        1
+      ]
+    },
+    {
+      "id": 13,
+      "type": "PathchSageAttentionKJ",
+      "pos": [
+        430,
+        750
+      ],
+      "size": [
+        340,
+        90
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 9
+        },
+        {
+          "name": "sage_attention",
+          "type": "COMBO",
+          "widget": {
+            "name": "sage_attention"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "title": "加速① SageAttention (Flux)",
+      "properties": {
+        "Node name for S&R": "PathchSageAttentionKJ"
+      },
+      "widgets_values": [
+        "sageattn_qk_int8_pv_fp16_cuda"
+      ]
+    },
+    {
+      "id": 14,
+      "type": "Flux2Scheduler",
+      "pos": [
+        430,
+        870
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "title": "Flux2 调度器",
+      "properties": {
+        "Node name for S&R": "Flux2Scheduler"
+      },
+      "widgets_values": [
+        8,
+        864,
+        480
+      ]
+    },
+    {
+      "id": 15,
+      "type": "KSamplerSelect",
+      "pos": [
+        430,
+        980
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "sampler_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "sampler_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "title": "采样器选择",
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ]
+    },
+    {
+      "id": 16,
+      "type": "SamplerCustom",
+      "pos": [
+        430,
+        1090
+      ],
+      "size": [
+        340,
+        160
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 10
+        },
+        {
+          "name": "add_noise",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "add_noise"
+          },
+          "link": null
+        },
+        {
+          "name": "noise_seed",
+          "type": "INT",
+          "widget": {
+            "name": "noise_seed"
+          },
+          "link": null
+        },
+        {
+          "name": "cfg",
+          "type": "FLOAT",
+          "widget": {
+            "name": "cfg"
+          },
+          "link": null
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 11
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 12
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 13
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 14
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "title": "Flux2 采样 · 生成设定图",
+      "properties": {
+        "Node name for S&R": "SamplerCustom"
+      },
+      "widgets_values": [
+        true,
+        156680208700286,
+        1.0
+      ]
+    },
+    {
+      "id": 17,
+      "type": "PatchTritonVAE",
+      "pos": [
+        430,
+        1270
+      ],
+      "size": [
+        340,
+        110
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 16
+        },
+        {
+          "name": "fuse_norm_silu",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "fuse_norm_silu"
+          },
+          "link": null
+        },
+        {
+          "name": "channels_last",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "channels_last"
+          },
+          "link": null
+        },
+        {
+          "name": "int8_conv",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "int8_conv"
+          },
+          "link": null
+        },
+        {
+          "name": "autotune",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "autotune"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vae",
+          "type": "VAE",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "title": "加速② Triton VAE",
+      "properties": {
+        "Node name for S&R": "PatchTritonVAE"
+      },
+      "widgets_values": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 18,
+      "type": "VAEDecode",
+      "pos": [
+        430,
+        1400
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 17
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            19,
+            21
+          ]
+        }
+      ],
+      "title": "解码设定图",
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 19,
+      "type": "SaveImage",
+      "pos": [
+        430,
+        1520
+      ],
+      "size": [
+        340,
+        90
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 19
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "保存设定图",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "canvas/setting"
+      ]
+    },
+    {
+      "id": 20,
+      "type": "LoadImage",
+      "pos": [
+        430,
+        1640
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            22
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "手动设定图 (独立跑视频用)",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png"
+      ]
+    },
+    {
+      "id": 21,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        430,
+        1760
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "title": "图源开关 (false=Flux自动 / true=手动)",
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        false
+      ]
+    },
+    {
+      "id": 22,
+      "type": "LazySwitchKJ",
+      "pos": [
+        430,
+        1860
+      ],
+      "size": [
+        340,
+        90
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "type": "BOOLEAN",
+          "link": 20
+        },
+        {
+          "name": "on_false",
+          "type": "*",
+          "link": 21
+        },
+        {
+          "name": "on_true",
+          "type": "*",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "*",
+          "type": "*",
+          "links": [
+            38,
+            44
+          ]
+        }
+      ],
+      "title": "选择图源",
+      "properties": {
+        "Node name for S&R": "LazySwitchKJ"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 23,
+      "type": "Load3D",
+      "pos": [
+        850,
+        40
+      ],
+      "size": [
+        380,
+        130
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_file",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_file"
+          },
+          "link": null
+        },
+        {
+          "name": "image",
+          "type": "LOAD_3D",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            23
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "name": "mesh_path",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "normal",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": []
+        },
+        {
+          "name": "recording_video",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": []
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": []
+        }
+      ],
+      "title": "3D 视频建模 (加载模型渲染参考)",
+      "properties": {
+        "Node name for S&R": "Load3D"
+      },
+      "widgets_values": [
+        "none",
+        {
+          "image": "",
+          "mask": "",
+          "normal": "",
+          "camera_info": {
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 5
+            },
+            "target": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "zoom": 1,
+            "cameraType": "perspective"
+          }
+        },
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": 24,
+      "type": "MiniMaxH3DirectorGroupReferenceToVideo",
+      "pos": [
+        850,
+        220
+      ],
+      "size": [
+        400,
+        160
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ref_images.ref_image_0",
+          "type": "IMAGE",
+          "link": 23
+        },
+        {
+          "name": "ref_images.ref_image_1",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "ref_videos.ref_video_0",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "ref_video_audios.ref_video_audio_0",
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "ref_audios.ref_audio_0",
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "name": "duration_sec",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duration_sec"
+          },
+          "link": null
+        },
+        {
+          "name": "ref_images.ref_image_2",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "group",
+          "type": "MMX_DIR_GROUP",
+          "links": [
+            24
+          ]
+        }
+      ],
+      "title": "3D 参考 → 参考主体分组",
+      "properties": {
+        "Node name for S&R": "MiniMaxH3DirectorGroupReferenceToVideo"
+      },
+      "widgets_values": [
+        "<Picture 1> is the 3D-rendered reference subject. Preserve its appearance, material and spatial layout while adding smooth cinematic camera motion.",
+        5.0
+      ]
+    },
+    {
+      "id": 25,
+      "type": "SceneNode",
+      "pos": [
+        850,
+        400
+      ],
+      "size": [
+        400,
+        90
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "scene_data",
+          "type": "STRING",
+          "widget": {
+            "name": "scene_data"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "scene_data",
+          "type": "SCENE",
+          "links": [
+            25
+          ]
+        }
+      ],
+      "title": "方块场景 · 可编辑占位 (家具/道具/装饰)",
+      "properties": {
+        "Node name for S&R": "SceneNode"
+      },
+      "widgets_values": [
+        ""
+      ]
+    },
+    {
+      "id": 26,
+      "type": "ActingNode",
+      "pos": [
+        850,
+        510
+      ],
+      "size": [
+        400,
+        120
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "actor_type",
+          "type": "COMBO",
+          "widget": {
+            "name": "actor_type"
+          },
+          "link": null
+        },
+        {
+          "name": "actor_speed",
+          "type": "FLOAT",
+          "widget": {
+            "name": "actor_speed"
+          },
+          "link": null
+        },
+        {
+          "name": "duration",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duration"
+          },
+          "link": null
+        },
+        {
+          "name": "scene",
+          "type": "SCENE",
+          "link": 25
+        },
+        {
+          "name": "motion_data",
+          "type": "STRING",
+          "widget": {
+            "name": "motion_data"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "acting_data",
+          "type": "ACTING",
+          "links": [
+            26
+          ]
+        }
+      ],
+      "title": "角色走位 · WASD 录制",
+      "properties": {
+        "Node name for S&R": "ActingNode"
+      },
+      "widgets_values": [
+        "human",
+        10.0,
+        7.0,
+        ""
+      ]
+    },
+    {
+      "id": 27,
+      "type": "DirectingNode",
+      "pos": [
+        850,
+        650
+      ],
+      "size": [
+        400,
+        110
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "acting",
+          "type": "ACTING",
+          "link": 26
+        },
+        {
+          "name": "directing_data",
+          "type": "STRING",
+          "widget": {
+            "name": "directing_data"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "captured_video",
+          "type": "VIDEO",
+          "links": [
+            29
+          ]
+        },
+        {
+          "name": "captured_stage",
+          "type": "IMAGE",
+          "links": [
+            27
+          ]
+        }
+      ],
+      "title": "运镜 · 多机位时间轴",
+      "properties": {
+        "Node name for S&R": "DirectingNode"
+      },
+      "widgets_values": [
+        ""
+      ]
+    },
+    {
+      "id": 28,
+      "type": "MiniMaxH3DirectorGroupReferenceToVideo",
+      "pos": [
+        850,
+        790
+      ],
+      "size": [
+        400,
+        160
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ref_images.ref_image_0",
+          "type": "IMAGE",
+          "link": 27
+        },
+        {
+          "name": "ref_images.ref_image_1",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "ref_videos.ref_video_0",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "ref_video_audios.ref_video_audio_0",
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "ref_audios.ref_audio_0",
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "name": "duration_sec",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duration_sec"
+          },
+          "link": null
+        },
+        {
+          "name": "ref_images.ref_image_2",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "group",
+          "type": "MMX_DIR_GROUP",
+          "links": [
+            28
+          ]
+        }
+      ],
+      "title": "3D 方块场景 → 参考主体分组",
+      "properties": {
+        "Node name for S&R": "MiniMaxH3DirectorGroupReferenceToVideo"
+      },
+      "widgets_values": [
+        "<Picture 1> is the 3D graybox scene reference. Preserve its spatial layout, prop placement and camera composition while generating the video.",
+        5.0
+      ]
+    },
+    {
+      "id": 29,
+      "type": "SaveVideo",
+      "pos": [
+        850,
+        970
+      ],
+      "size": [
+        340,
+        110
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 29
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "name": "format",
+          "type": "COMBO",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "name": "codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "codec"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "title": "保存 3D 运镜预览",
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "canvas/3d_previz",
+        "auto",
+        "auto"
+      ]
+    },
+    {
+      "id": 30,
+      "type": "MiniMaxH3DirectorGroupsCombine",
+      "pos": [
+        850,
+        1100
+      ],
+      "size": [
+        340,
+        90
+      ],
+      "flags": {},
+      "order": 29,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "groups.group_0",
+          "type": "MMX_DIR_GROUP",
+          "link": 24
+        },
+        {
+          "name": "groups.group_1",
+          "type": "MMX_DIR_GROUP",
+          "link": 28
+        }
+      ],
+      "outputs": [
+        {
+          "name": "groups",
+          "type": "MMX_DIR_GROUP",
+          "links": [
+            35
+          ]
+        }
+      ],
+      "title": "组合 3D 参考分组 (r2v)",
+      "properties": {
+        "Node name for S&R": "MiniMaxH3DirectorGroupsCombine"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 31,
+      "type": "UNETLoader",
+      "pos": [
+        1300,
+        40
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 30,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "unet_name"
+          },
+          "link": null
+        },
+        {
+          "name": "weight_dtype",
+          "type": "COMBO",
+          "widget": {
+            "name": "weight_dtype"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            30
+          ]
+        }
+      ],
+      "title": "MiniMax H3 FL2VA · 视频模型",
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 32,
+      "type": "CLIPLoader",
+      "pos": [
+        1300,
+        160
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 31,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "clip_name"
+          },
+          "link": null
+        },
+        {
+          "name": "type",
+          "type": "COMBO",
+          "widget": {
+            "name": "type"
+          },
+          "link": null
+        },
+        {
+          "name": "device",
+          "type": "COMBO",
+          "widget": {
+            "name": "device"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            34,
+            40
+          ]
+        }
+      ],
+      "title": "Qwen3-VL 32B · H3 编码器",
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax",
+        "default"
+      ]
+    },
+    {
+      "id": 33,
+      "type": "VAELoader",
+      "pos": [
+        1300,
+        280
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 32,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vae_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "vae_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            32,
+            41,
+            52
+          ]
+        }
+      ],
+      "title": "H3 视频 VAE",
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "minimax_h3_video_vae_fp16.safetensors"
+      ]
+    },
+    {
+      "id": 34,
+      "type": "VAELoader",
+      "pos": [
+        1300,
+        400
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 33,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vae_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "vae_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            33,
+            42
+          ]
+        }
+      ],
+      "title": "H3 音频 VAE",
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "minimax_h3_audio_vae_fp32.safetensors"
+      ]
+    },
+    {
+      "id": 35,
+      "type": "MiniMaxH3MemoryEfficientSageAttentionPatch",
+      "pos": [
+        1300,
+        520
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 34,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 30
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            31
+          ]
+        }
+      ],
+      "title": "加速③ H3 SageAttention",
+      "properties": {
+        "Node name for S&R": "MiniMaxH3MemoryEfficientSageAttentionPatch"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 36,
+      "type": "MiniMaxH3DirectorGroupImageToVideo",
+      "pos": [
+        1300,
+        640
+      ],
+      "size": [
+        380,
+        150
+      ],
+      "flags": {},
+      "order": 35,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "name": "duration_sec",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duration_sec"
+          },
+          "link": null
+        },
+        {
+          "name": "first_frame",
+          "type": "IMAGE",
+          "link": 38
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "group",
+          "type": "MMX_DIR_GROUP",
+          "links": [
+            36
+          ]
+        }
+      ],
+      "title": "设定图 → 首帧分组 (i2v)",
+      "properties": {
+        "Node name for S&R": "MiniMaxH3DirectorGroupImageToVideo"
+      },
+      "widgets_values": [
+        "",
+        5.0
+      ]
+    },
+    {
+      "id": 37,
+      "type": "MiniMaxH3DirectorGroupsCombine",
+      "pos": [
+        1300,
+        820
+      ],
+      "size": [
+        340,
+        90
+      ],
+      "flags": {},
+      "order": 36,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "groups.group_0",
+          "type": "MMX_DIR_GROUP",
+          "link": 36
+        }
+      ],
+      "outputs": [
+        {
+          "name": "groups",
+          "type": "MMX_DIR_GROUP",
+          "links": [
+            37
+          ]
+        }
+      ],
+      "title": "组合 设定图分组 (i2v)",
+      "properties": {
+        "Node name for S&R": "MiniMaxH3DirectorGroupsCombine"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 38,
+      "type": "MiniMaxH3Director",
+      "pos": [
+        1300,
+        940
+      ],
+      "size": [
+        420,
+        200
+      ],
+      "flags": {},
+      "order": 37,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 31
+        },
+        {
+          "localized_name": "video_vae",
+          "name": "video_vae",
+          "type": "VAE",
+          "link": 32
+        },
+        {
+          "localized_name": "audio_vae",
+          "name": "audio_vae",
+          "type": "VAE",
+          "link": 33
+        },
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 34
+        },
+        {
+          "localized_name": "i2v_groups",
+          "name": "i2v_groups",
+          "shape": 7,
+          "type": "MMX_DIR_GROUP",
+          "link": 37
+        },
+        {
+          "localized_name": "r2v_groups",
+          "name": "r2v_groups",
+          "shape": 7,
+          "type": "MMX_DIR_GROUP",
+          "link": 35
+        },
+        {
+          "localized_name": "task_type",
+          "name": "task_type",
+          "type": "COMBO",
+          "widget": {
+            "name": "task_type"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "global_prompt",
+          "name": "global_prompt",
+          "type": "STRING",
+          "link": 39
+        },
+        {
+          "localized_name": "bd_grp_sample",
+          "name": "bd_grp_sample",
+          "type": "BDGROUP",
+          "widget": {
+            "name": "bd_grp_sample"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "cfg",
+          "name": "cfg",
+          "type": "FLOAT",
+          "widget": {
+            "name": "cfg"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "frame_rate",
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "widget": {
+            "name": "frame_rate"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ref_max_size",
+          "name": "ref_max_size",
+          "type": "INT",
+          "widget": {
+            "name": "ref_max_size"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "widget": {
+            "name": "total_frames"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "timeline_data",
+          "name": "timeline_data",
+          "type": "STRING",
+          "widget": {
+            "name": "timeline_data"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "bd_grp_advanced",
+          "name": "bd_grp_advanced",
+          "shape": 7,
+          "type": "BDGROUP",
+          "widget": {
+            "name": "bd_grp_advanced"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "steps",
+          "name": "steps",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sampler",
+          "name": "sampler",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "sampler"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "scheduler",
+          "name": "scheduler",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "scheduler"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "shift_video",
+          "name": "shift_video",
+          "shape": 7,
+          "type": "FLOAT",
+          "widget": {
+            "name": "shift_video"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "shift_audio",
+          "name": "shift_audio",
+          "shape": 7,
+          "type": "FLOAT",
+          "widget": {
+            "name": "shift_audio"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "bd_grp_perf",
+          "name": "bd_grp_perf",
+          "shape": 7,
+          "type": "BDGROUP",
+          "widget": {
+            "name": "bd_grp_perf"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "clear_vram_between_segments",
+          "name": "clear_vram_between_segments",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "clear_vram_between_segments"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "export_source_images",
+          "name": "export_source_images",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "export_source_images"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "shape": 6,
+          "type": "IMAGE",
+          "links": [
+            57
+          ]
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "shape": 6,
+          "type": "AUDIO",
+          "links": [
+            58
+          ]
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "localized_name": "frame_count",
+          "name": "frame_count",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "source_images",
+          "name": "source_images",
+          "shape": 6,
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "localized_name": "report",
+          "name": "report",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3Director"
+      },
+      "widgets_values": [
+        "r2v — 参考主体生视频(Reference to Video)",
+        "采样设置",
+        1,
+        258628207195851,
+        "randomize",
+        24,
+        864,
+        480,
+        864,
+        124,
+        "{\"version\": 5, \"editMode\": \"segment\", \"timelineMode\": \"r2v\", \"totalFrames\": 124, \"frameRate\": 24, \"width\": 864, \"height\": 480, \"refMaxSize\": 864, \"output\": {\"mode\": \"fixed\", \"longEdge\": 864, \"width\": 864, \"height\": 480, \"maxExportFrames\": 0, \"exportMode\": \"all\", \"audioMode\": \"generate\", \"continuityEnabled\": false, \"continuityOverlapFrames\": 9}, \"videoClips\": [], \"video\": {\"fileName\": \"\", \"videoFile\": \"\", \"subfolder\": \"\", \"type\": \"input\", \"frames\": [], \"frameMap\": [], \"sourceFrameCount\": 124, \"deletedSourceRanges\": []}, \"global\": {\"taskType\": \"r2v — 参考主体生视频(Reference to Video)\", \"prompt\": \"\", \"refs\": [], \"referenceVideo\": {\"videoFile\": \"\", \"fileName\": \"\", \"type\": \"input\", \"subfolder\": \"\"}, \"continuousReference\": false, \"genImage\": {\"imageFile\": \"\"}, \"refAudios\": []}, \"segments\": [{\"id\": \"shot0\", \"start\": 0, \"length\": 124, \"frameCount\": 124, \"durationSec\": 5.17, \"prompt\": \"\", \"negativePrompt\": \"\", \"isStartFrame\": true, \"isEndFrame\": false, \"genImage\": {\"imageFile\": \"\", \"width\": 0, \"height\": 0}, \"endImage\": null, \"taskType\": \"\", \"refs\": []}], \"shots\": [{\"id\": \"shot0\", \"durationSec\": 5.17, \"prompt\": \"\", \"negativePrompt\": \"\", \"startImage\": null, \"endImage\": null}], \"runSelectEnabled\": false, \"runSelection\": [], \"gen\": {\"defaultFrameCount\": 124}, \"liveTaePreview\": true, \"keyframes\": [], \"durationSec\": 5.17}",
+        "高级采样",
+        25,
+        "res_multistep",
+        "simple",
+        12,
+        3,
+        "性能",
+        true,
+        false,
+        ""
+      ],
+      "title": "导演台 · 多模态视频 (t2v/i2v/fl2v/r2v/v2v)"
+    },
+    {
+      "id": 39,
+      "type": "UNETLoader",
+      "pos": [
+        1300,
+        1180
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 38,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "unet_name"
+          },
+          "link": null
+        },
+        {
+          "name": "weight_dtype",
+          "type": "COMBO",
+          "widget": {
+            "name": "weight_dtype"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            45
+          ]
+        }
+      ],
+      "title": "MiniMax H3 Ref2VA · 参考主体",
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 40,
+      "type": "MiniMaxH3ReferenceToVideo",
+      "pos": [
+        1300,
+        1300
+      ],
+      "size": [
+        380,
+        170
+      ],
+      "flags": {},
+      "order": 39,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 40
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 41
+        },
+        {
+          "name": "audio_vae",
+          "type": "VAE",
+          "link": 42
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 43
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "widget": {
+            "name": "length"
+          },
+          "link": null
+        },
+        {
+          "name": "ref_image_size",
+          "type": "COMBO",
+          "widget": {
+            "name": "ref_image_size"
+          },
+          "link": null
+        },
+        {
+          "name": "ref_images.ref_image_0",
+          "type": "IMAGE",
+          "link": 44
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            47,
+            48
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            50
+          ]
+        }
+      ],
+      "title": "H3 参考主体 → 视频 (提示词自动流入)",
+      "properties": {
+        "Node name for S&R": "MiniMaxH3ReferenceToVideo"
+      },
+      "widgets_values": [
+        864,
+        480,
+        124,
+        "match"
+      ]
+    },
+    {
+      "id": 41,
+      "type": "MiniMaxH3SigmaShift",
+      "pos": [
+        1300,
+        1500
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 40,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 45
+        },
+        {
+          "name": "shift_video",
+          "type": "FLOAT",
+          "widget": {
+            "name": "shift_video"
+          },
+          "link": null
+        },
+        {
+          "name": "shift_audio",
+          "type": "FLOAT",
+          "widget": {
+            "name": "shift_audio"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            46
+          ]
+        }
+      ],
+      "title": "H3 Ref2VA Sigma Shift (12/3)",
+      "properties": {
+        "Node name for S&R": "MiniMaxH3SigmaShift"
+      },
+      "widgets_values": [
+        12.0,
+        3.0
+      ]
+    },
+    {
+      "id": 42,
+      "type": "ConditioningZeroOut",
+      "pos": [
+        1300,
+        1620
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 41,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 48
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            49
+          ]
+        }
+      ],
+      "title": "H3 Ref2VA 负向 (清零)",
+      "properties": {
+        "Node name for S&R": "ConditioningZeroOut"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 43,
+      "type": "KSampler",
+      "pos": [
+        1300,
+        1740
+      ],
+      "size": [
+        340,
+        160
+      ],
+      "flags": {},
+      "order": 42,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 46
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": null
+        },
+        {
+          "name": "cfg",
+          "type": "FLOAT",
+          "widget": {
+            "name": "cfg"
+          },
+          "link": null
+        },
+        {
+          "name": "sampler_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "sampler_name"
+          },
+          "link": null
+        },
+        {
+          "name": "scheduler",
+          "type": "COMBO",
+          "widget": {
+            "name": "scheduler"
+          },
+          "link": null
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 47
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 49
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 50
+        },
+        {
+          "name": "denoise",
+          "type": "FLOAT",
+          "widget": {
+            "name": "denoise"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            51
+          ]
+        }
+      ],
+      "title": "H3 Ref2VA 采样",
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        156680208700286,
+        25,
+        1.0,
+        "res_multistep",
+        "simple",
+        1.0
+      ]
+    },
+    {
+      "id": 44,
+      "type": "VAEDecode",
+      "pos": [
+        1300,
+        1920
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 43,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 51
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 52
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            53
+          ]
+        }
+      ],
+      "title": "H3 Ref2VA 解码",
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 45,
+      "type": "UpscaleModelLoader",
+      "pos": [
+        1750,
+        40
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 44,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "UPSCALE_MODEL",
+          "type": "UPSCALE_MODEL",
+          "links": [
+            54
+          ]
+        }
+      ],
+      "title": "RealESRGAN · 4x 超分",
+      "properties": {
+        "Node name for S&R": "UpscaleModelLoader"
+      },
+      "widgets_values": [
+        "RealESRGAN_x4plus.pth"
+      ]
+    },
+    {
+      "id": 46,
+      "type": "ImageUpscaleWithModel",
+      "pos": [
+        1750,
+        160
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 45,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "upscale_model",
+          "type": "UPSCALE_MODEL",
+          "link": 54
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 53
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            56
+          ]
+        }
+      ],
+      "title": "4x 超分",
+      "properties": {
+        "Node name for S&R": "ImageUpscaleWithModel"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 47,
+      "type": "FrameInterpolationModelLoader",
+      "pos": [
+        1750,
+        300
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 46,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INTERP_MODEL",
+          "type": "INTERP_MODEL",
+          "links": [
+            55
+          ]
+        }
+      ],
+      "title": "RIFE · 补帧",
+      "properties": {
+        "Node name for S&R": "FrameInterpolationModelLoader"
+      },
+      "widgets_values": [
+        "rife49.pth"
+      ]
+    },
+    {
+      "id": 48,
+      "type": "FrameInterpolate",
+      "pos": [
+        1750,
+        420
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 47,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "interp_model",
+          "type": "INTERP_MODEL",
+          "link": 55
+        },
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 56
+        },
+        {
+          "name": "multiplier",
+          "type": "INT",
+          "widget": {
+            "name": "multiplier"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            60
+          ]
+        }
+      ],
+      "title": "补帧 2x",
+      "properties": {
+        "Node name for S&R": "FrameInterpolate"
+      },
+      "widgets_values": [
+        2
+      ]
+    },
+    {
+      "id": 49,
+      "type": "CreateVideo",
+      "pos": [
+        2150,
+        200
+      ],
+      "size": [
+        340,
+        90
+      ],
+      "flags": {},
+      "order": 48,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 60
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            61
+          ]
+        }
+      ],
+      "title": "合成视频 · 原生H3 (24fps)",
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        24.0
+      ]
+    },
+    {
+      "id": 50,
+      "type": "SaveVideo",
+      "pos": [
+        2150,
+        340
+      ],
+      "size": [
+        340,
+        110
+      ],
+      "flags": {},
+      "order": 49,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 61
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "name": "format",
+          "type": "COMBO",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "name": "codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "codec"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "title": "保存视频 · 原生H3",
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "canvas/video",
+        "auto",
+        "auto"
+      ]
+    },
+    {
+      "id": 51,
+      "type": "CreateVideo",
+      "pos": [
+        2150,
+        500
+      ],
+      "size": [
+        340,
+        90
+      ],
+      "flags": {},
+      "order": 50,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 57
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 58
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            59
+          ]
+        }
+      ],
+      "title": "合成视频 · 导演台 (24fps)",
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        24.0
+      ]
+    },
+    {
+      "id": 52,
+      "type": "SaveVideo",
+      "pos": [
+        2150,
+        640
+      ],
+      "size": [
+        340,
+        110
+      ],
+      "flags": {},
+      "order": 51,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 59
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "name": "format",
+          "type": "COMBO",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "name": "codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "codec"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "title": "保存视频 · 导演台",
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "canvas/video_director",
+        "auto",
+        "auto"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      1,
+      "STRING"
+    ],
+    [
+      3,
+      1,
+      0,
+      5,
+      0,
+      "CLIP"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      1,
+      "STRING"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      0,
+      "*"
+    ],
+    [
+      6,
+      5,
+      0,
+      10,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      8,
+      0,
+      10,
+      1,
+      "CLIP"
+    ],
+    [
+      8,
+      8,
+      0,
+      11,
+      1,
+      "CLIP"
+    ],
+    [
+      9,
+      7,
+      0,
+      13,
+      0,
+      "MODEL"
+    ],
+    [
+      10,
+      13,
+      0,
+      16,
+      0,
+      "MODEL"
+    ],
+    [
+      11,
+      10,
+      0,
+      16,
+      4,
+      "CONDITIONING"
+    ],
+    [
+      12,
+      11,
+      0,
+      16,
+      5,
+      "CONDITIONING"
+    ],
+    [
+      13,
+      15,
+      0,
+      16,
+      6,
+      "SAMPLER"
+    ],
+    [
+      14,
+      14,
+      0,
+      16,
+      7,
+      "SIGMAS"
+    ],
+    [
+      15,
+      12,
+      0,
+      16,
+      8,
+      "LATENT"
+    ],
+    [
+      16,
+      9,
+      0,
+      17,
+      0,
+      "VAE"
+    ],
+    [
+      17,
+      16,
+      0,
+      18,
+      0,
+      "LATENT"
+    ],
+    [
+      18,
+      17,
+      0,
+      18,
+      1,
+      "VAE"
+    ],
+    [
+      19,
+      18,
+      0,
+      19,
+      0,
+      "IMAGE"
+    ],
+    [
+      20,
+      21,
+      0,
+      22,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      21,
+      18,
+      0,
+      22,
+      1,
+      "*"
+    ],
+    [
+      22,
+      20,
+      0,
+      22,
+      2,
+      "*"
+    ],
+    [
+      23,
+      23,
+      0,
+      24,
+      0,
+      "IMAGE"
+    ],
+    [
+      24,
+      24,
+      0,
+      30,
+      0,
+      "MMX_DIR_GROUP"
+    ],
+    [
+      25,
+      25,
+      0,
+      26,
+      3,
+      "SCENE"
+    ],
+    [
+      26,
+      26,
+      0,
+      27,
+      0,
+      "ACTING"
+    ],
+    [
+      27,
+      27,
+      1,
+      28,
+      0,
+      "IMAGE"
+    ],
+    [
+      28,
+      28,
+      0,
+      30,
+      1,
+      "MMX_DIR_GROUP"
+    ],
+    [
+      29,
+      27,
+      0,
+      29,
+      0,
+      "VIDEO"
+    ],
+    [
+      30,
+      31,
+      0,
+      35,
+      0,
+      "MODEL"
+    ],
+    [
+      31,
+      35,
+      0,
+      38,
+      0,
+      "MODEL"
+    ],
+    [
+      32,
+      33,
+      0,
+      38,
+      1,
+      "VAE"
+    ],
+    [
+      33,
+      34,
+      0,
+      38,
+      2,
+      "VAE"
+    ],
+    [
+      34,
+      32,
+      0,
+      38,
+      3,
+      "CLIP"
+    ],
+    [
+      35,
+      30,
+      0,
+      38,
+      5,
+      "MMX_DIR_GROUP"
+    ],
+    [
+      36,
+      36,
+      0,
+      37,
+      0,
+      "MMX_DIR_GROUP"
+    ],
+    [
+      37,
+      37,
+      0,
+      38,
+      4,
+      "MMX_DIR_GROUP"
+    ],
+    [
+      38,
+      22,
+      0,
+      36,
+      2,
+      "IMAGE"
+    ],
+    [
+      39,
+      5,
+      0,
+      38,
+      7,
+      "STRING"
+    ],
+    [
+      40,
+      32,
+      0,
+      40,
+      0,
+      "CLIP"
+    ],
+    [
+      41,
+      33,
+      0,
+      40,
+      1,
+      "VAE"
+    ],
+    [
+      42,
+      34,
+      0,
+      40,
+      2,
+      "VAE"
+    ],
+    [
+      43,
+      5,
+      0,
+      40,
+      3,
+      "STRING"
+    ],
+    [
+      44,
+      22,
+      0,
+      40,
+      8,
+      "IMAGE"
+    ],
+    [
+      45,
+      39,
+      0,
+      41,
+      0,
+      "MODEL"
+    ],
+    [
+      46,
+      41,
+      0,
+      43,
+      0,
+      "MODEL"
+    ],
+    [
+      47,
+      40,
+      0,
+      43,
+      6,
+      "CONDITIONING"
+    ],
+    [
+      48,
+      40,
+      0,
+      42,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      49,
+      42,
+      0,
+      43,
+      7,
+      "CONDITIONING"
+    ],
+    [
+      50,
+      40,
+      1,
+      43,
+      8,
+      "LATENT"
+    ],
+    [
+      51,
+      43,
+      0,
+      44,
+      0,
+      "LATENT"
+    ],
+    [
+      52,
+      33,
+      0,
+      44,
+      1,
+      "VAE"
+    ],
+    [
+      53,
+      44,
+      0,
+      46,
+      1,
+      "IMAGE"
+    ],
+    [
+      54,
+      45,
+      0,
+      46,
+      0,
+      "UPSCALE_MODEL"
+    ],
+    [
+      55,
+      47,
+      0,
+      48,
+      0,
+      "INTERP_MODEL"
+    ],
+    [
+      56,
+      46,
+      0,
+      48,
+      1,
+      "IMAGE"
+    ],
+    [
+      57,
+      38,
+      0,
+      51,
+      0,
+      "IMAGE"
+    ],
+    [
+      58,
+      38,
+      1,
+      51,
+      2,
+      "AUDIO"
+    ],
+    [
+      59,
+      51,
+      0,
+      52,
+      0,
+      "VIDEO"
+    ],
+    [
+      60,
+      48,
+      0,
+      49,
+      0,
+      "IMAGE"
+    ],
+    [
+      61,
+      49,
+      0,
+      50,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "① 输入区 · 提示词优化",
+      "bounding": [
+        10,
+        20,
+        400,
+        940
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "② 处理区 · Flux2 出设定图",
+      "bounding": [
+        410,
+        20,
+        400,
+        1950
+      ],
+      "color": "#6d5ca8",
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "③ 参考区 · 3D 建模 + 3D 导演 (方块)",
+      "bounding": [
+        830,
+        20,
+        440,
+        1230
+      ],
+      "color": "#b0713a",
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "④ 生成区 · 导演台 + 原生 H3",
+      "bounding": [
+        1280,
+        20,
+        460,
+        2020
+      ],
+      "color": "#5c9e4a",
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "⑤ 后处理区",
+      "bounding": [
+        1730,
+        20,
+        370,
+        520
+      ],
+      "color": "#8a5ca8",
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "⑥ 输出区",
+      "bounding": [
+        2130,
+        20,
+        390,
+        760
+      ],
+      "color": "#b0587a",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}
